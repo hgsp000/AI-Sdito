@@ -2,6 +2,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.config import get_settings
+from app.core.exceptions import AppError
 
 _settings = get_settings()
 
@@ -25,4 +26,15 @@ SessionLocal = sessionmaker(bind=engine, expire_on_commit=False)
 
 def get_session() -> Session:
     with SessionLocal() as session:
-        yield session
+        try:
+            yield session
+            session.commit()
+        except Exception as exc:
+            if isinstance(exc, AppError):
+                # A business error is a *successful* request: keep whatever the
+                # service already committed (e.g. a failed-login counter) and
+                # only undo its uncommitted scratch work.
+                session.commit()
+            else:
+                session.rollback()
+            raise

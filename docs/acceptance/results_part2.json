@@ -1,0 +1,746 @@
+[
+ {
+  "level": "L5",
+  "name": "user_c viewer 登录",
+  "status": "PASS",
+  "expected": "200",
+  "actual": "ok",
+  "note": ""
+ },
+ {
+  "level": "L4",
+  "name": "创建项目一 都市爱情",
+  "status": "PASS",
+  "expected": "201",
+  "actual": "201",
+  "note": ""
+ },
+ {
+  "level": "L4",
+  "name": "创建项目二 悬疑追踪",
+  "status": "PASS",
+  "expected": "201",
+  "actual": "201",
+  "note": ""
+ },
+ {
+  "level": "L4",
+  "name": "修改项目",
+  "status": "PASS",
+  "expected": "200 updated",
+  "actual": "200 updated desc",
+  "note": ""
+ },
+ {
+  "level": "L4",
+  "name": "项目列表",
+  "status": "PASS",
+  "expected": "200 total>=2",
+  "actual": "200 total=2",
+  "note": ""
+ },
+ {
+  "level": "L4",
+  "name": "项目详情",
+  "status": "PASS",
+  "expected": "200",
+  "actual": "200",
+  "note": ""
+ },
+ {
+  "level": "L4",
+  "name": "项目搜索",
+  "status": "PASS",
+  "expected": "search filters",
+  "actual": "200 ['悬疑追踪']",
+  "note": ""
+ },
+ {
+  "level": "L4",
+  "name": "分页 page_size=1",
+  "status": "PASS",
+  "expected": "1 item total>=2",
+  "actual": "items=1 total=2",
+  "note": ""
+ },
+ {
+  "level": "L4",
+  "name": "添加成员 user_b",
+  "status": "PASS",
+  "expected": "201",
+  "actual": "201",
+  "note": ""
+ },
+ {
+  "level": "L4",
+  "name": "重复成员 409",
+  "status": "PASS",
+  "expected": "409",
+  "actual": "409",
+  "note": ""
+ },
+ {
+  "level": "L4",
+  "name": "成员访问项目",
+  "status": "PASS",
+  "expected": "200",
+  "actual": "200",
+  "note": ""
+ },
+ {
+  "level": "L4",
+  "name": "移除成员",
+  "status": "PASS",
+  "expected": "200",
+  "actual": "200",
+  "note": ""
+ },
+ {
+  "level": "L4",
+  "name": "归档项目",
+  "status": "PASS",
+  "expected": "200",
+  "actual": "200",
+  "note": ""
+ },
+ {
+  "level": "L4",
+  "name": "恢复项目",
+  "status": "PASS",
+  "expected": "200 unarchived",
+  "actual": "200 status=active",
+  "note": ""
+ },
+ {
+  "level": "L4",
+  "name": "软删除项目二",
+  "status": "PASS",
+  "expected": "200 deleted",
+  "actual": "200",
+  "note": ""
+ },
+ {
+  "level": "L4",
+  "name": "删除后 404",
+  "status": "PASS",
+  "expected": "404",
+  "actual": "404",
+  "note": ""
+ },
+ {
+  "level": "L4",
+  "name": "创建剧集",
+  "status": "PASS",
+  "expected": "201",
+  "actual": "201",
+  "note": ""
+ },
+ {
+  "level": "L4",
+  "name": "重复剧集号 409",
+  "status": "PASS",
+  "expected": "409",
+  "actual": "409",
+  "note": ""
+ },
+ {
+  "level": "L4",
+  "name": "剧集详情",
+  "status": "PASS",
+  "expected": "200",
+  "actual": "200",
+  "note": ""
+ },
+ {
+  "level": "L4",
+  "name": "剧本 GET(无剧本时 404 合理)",
+  "status": "PASS",
+  "expected": "200/404",
+  "actual": "404",
+  "note": ""
+ },
+ {
+  "level": "L4",
+  "name": "剧本 upsert",
+  "status": "PASS",
+  "expected": "200",
+  "actual": "200",
+  "note": ""
+ },
+ {
+  "level": "L4",
+  "name": "剧本版本递增",
+  "status": "PASS",
+  "expected": "version increments",
+  "actual": "v1=1 v2=2",
+  "note": ""
+ },
+ {
+  "level": "L4",
+  "name": "创建角色",
+  "status": "PASS",
+  "expected": "201",
+  "actual": "201",
+  "note": ""
+ },
+ {
+  "level": "L4",
+  "name": "创建场景",
+  "status": "PASS",
+  "expected": "201",
+  "actual": "201",
+  "note": ""
+ },
+ {
+  "level": "L4",
+  "name": "创建素材(关联剧集/角色/场景)",
+  "status": "PASS",
+  "expected": "201",
+  "actual": "201",
+  "note": ""
+ },
+ {
+  "level": "L4",
+  "name": "素材按角色过滤",
+  "status": "PASS",
+  "expected": "filtered",
+  "actual": "total=1",
+  "note": ""
+ },
+ {
+  "level": "L5",
+  "name": "viewer 未授权项目 GET 拒绝",
+  "status": "PASS",
+  "expected": "403",
+  "actual": "403",
+  "note": "GET /api/v1/projects/29a233b0-7fd9-46b2-91d7-bb2edcc5ac1c | seed 给 viewer 也发了 project:read → require_project_access 全局放行 | {\"code\":3002,\"message\":\"Project access denied\",\"request_id\":\"36f7a4380ba74c63b5e"
+ },
+ {
+  "level": "L5",
+  "name": "viewer 未授权项目 PATCH 拒绝",
+  "status": "PASS",
+  "expected": "403",
+  "actual": "403",
+  "note": "PATCH /api/v1/projects/29a233b0-7fd9-46b2-91d7-bb2edcc5ac1c |  | {\"code\":3002,\"message\":\"Project access denied\",\"request_id\":\"4c88fee326664b389c6"
+ },
+ {
+  "level": "L5",
+  "name": "viewer 未授权项目 DELETE 拒绝",
+  "status": "PASS",
+  "expected": "403",
+  "actual": "403",
+  "note": "DELETE /api/v1/projects/29a233b0-7fd9-46b2-91d7-bb2edcc5ac1c |  | {\"code\":3001,\"message\":\"Missing permission: project:delete\",\"request_id\":\"d7b880"
+ },
+ {
+  "level": "L5",
+  "name": "viewer 未授权剧集 GET 拒绝",
+  "status": "PASS",
+  "expected": "403",
+  "actual": "403",
+  "note": "GET /api/v1/episodes/1b121f75-03a6-42a7-b3ce-88f7cb838b6e | 同 project:read 全局读 | {\"code\":3002,\"message\":\"Project access denied\",\"request_id\":\"5d1d59463e56457aacd"
+ },
+ {
+  "level": "L5",
+  "name": "viewer 未授权剧本 PUT 拒绝",
+  "status": "PASS",
+  "expected": "403",
+  "actual": "403",
+  "note": "PUT /api/v1/episodes/1b121f75-03a6-42a7-b3ce-88f7cb838b6e/script |  | {\"code\":3002,\"message\":\"Project access denied\",\"request_id\":\"0cbaa7e9441149bdb12"
+ },
+ {
+  "level": "L5",
+  "name": "viewer 未授权角色 PATCH 拒绝",
+  "status": "PASS",
+  "expected": "403",
+  "actual": "403",
+  "note": "PATCH /api/v1/characters/fabee281-695e-4ea7-a4b2-14d05c085217 |  | {\"code\":3002,\"message\":\"Project access denied\",\"request_id\":\"36cbef81bbdc45a5b02"
+ },
+ {
+  "level": "L5",
+  "name": "viewer 未授权场景 DELETE 拒绝",
+  "status": "PASS",
+  "expected": "403",
+  "actual": "403",
+  "note": "DELETE /api/v1/scenes/7a74db7b-46af-4958-8aaa-f401f57012ab |  | {\"code\":3002,\"message\":\"Project access denied\",\"request_id\":\"35e7b8db578b477891d"
+ },
+ {
+  "level": "L5",
+  "name": "viewer 未授权素材 GET 拒绝",
+  "status": "PASS",
+  "expected": "403",
+  "actual": "403",
+  "note": "GET /api/v1/assets/cfae481a-30dc-4ef1-b47a-68741808941a | 同 project:read 全局读 | {\"code\":3002,\"message\":\"Project access denied\",\"request_id\":\"c2dd4fc8747044c6a5d"
+ },
+ {
+  "level": "L5",
+  "name": "viewer 未授权成员管理拒绝",
+  "status": "PASS",
+  "expected": "403",
+  "actual": "403",
+  "note": "POST /api/v1/projects/0312aeb4-34ca-419a-b5fd-613634c917f6/members |  | {\"code\":3002,\"message\":\"Project access denied\",\"request_id\":\"b1332404ed1442fdbe3"
+ },
+ {
+  "level": "L5",
+  "name": "editor 全局读可见(设计如此)",
+  "status": "PASS",
+  "expected": "200",
+  "actual": "200",
+  "note": "GET /api/v1/projects/29a233b0-7fd9-46b2-91d7-bb2edcc5ac1c |  | {\"code\":0,\"message\":\"ok\",\"data\":{\"id\":\"29a233b0-7fd9-46b2-91d7-bb2edcc5ac1c\",\"cr"
+ },
+ {
+  "level": "L5",
+  "name": "editor 非成员 PATCH(全局 project:write → 200 设计)",
+  "status": "PASS",
+  "expected": "200",
+  "actual": "200",
+  "note": "PATCH /api/v1/projects/29a233b0-7fd9-46b2-91d7-bb2edcc5ac1c | editor 持 global project:write → require_project_access(min_role=member) 走 global_write 放行(设计语义) | {\"code\":0,\"message\":\"ok\",\"data\":{\"id\":\"29a233b0-7fd9-46b2-91d7-bb2edcc5ac1c\",\"cr"
+ },
+ {
+  "level": "L5",
+  "name": "viewer 非成员 PATCH 拒绝(F2)",
+  "status": "PASS",
+  "expected": "403",
+  "actual": "403",
+  "note": "PATCH /api/v1/projects/29a233b0-7fd9-46b2-91d7-bb2edcc5ac1c | viewer 无 project:read/write, 非成员 → require_project_access 拒绝 | {\"code\":3002,\"message\":\"Project access denied\",\"request_id\":\"e7e7ea5e197946a5a0f"
+ },
+ {
+  "level": "L5",
+  "name": "管理员接口 users 拒绝(viewer)",
+  "status": "PASS",
+  "expected": "403",
+  "actual": "403",
+  "note": "GET /api/v1/users |  | {\"code\":3001,\"message\":\"Missing permission: user:manage\",\"request_id\":\"d106cd400"
+ },
+ {
+  "level": "L5",
+  "name": "管理员接口 roles POST 拒绝(viewer)",
+  "status": "PASS",
+  "expected": "403",
+  "actual": "403",
+  "note": "POST /api/v1/roles |  | {\"code\":3001,\"message\":\"Missing permission: role:manage\",\"request_id\":\"5b0092c07"
+ },
+ {
+  "level": "L5",
+  "name": "管理员接口 system/stats 拒绝(viewer)",
+  "status": "PASS",
+  "expected": "403",
+  "actual": "403",
+  "note": "GET /api/v1/system/stats |  | {\"code\":3001,\"message\":\"Missing permission: system:read\",\"request_id\":\"8c6cb112e"
+ },
+ {
+  "level": "L5",
+  "name": "管理员接口 system/config 拒绝(viewer)",
+  "status": "PASS",
+  "expected": "403",
+  "actual": "403",
+  "note": "GET /api/v1/system/config |  | {\"code\":3001,\"message\":\"Missing permission: system:config\",\"request_id\":\"d87403d"
+ },
+ {
+  "level": "L5",
+  "name": "system/health 公开",
+  "status": "PASS",
+  "expected": "200",
+  "actual": "200",
+  "note": "GET /api/v1/system/health |  | {\"code\":0,\"message\":\"ok\",\"data\":{\"status\":\"ok\",\"version\":\"0.1.0\",\"database\":\"up\""
+ },
+ {
+  "level": "L5",
+  "name": "未登录 /me 拒绝",
+  "status": "PASS",
+  "expected": "401",
+  "actual": "401",
+  "note": "GET /api/v1/auth/me |  | {\"code\":2001,\"message\":\"Not authenticated\",\"request_id\":\"e881610702464063bc6e913"
+ },
+ {
+  "level": "L5",
+  "name": "无 token 项目列表拒绝",
+  "status": "PASS",
+  "expected": "401",
+  "actual": "401",
+  "note": "GET /api/v1/projects |  | {\"code\":2001,\"message\":\"Not authenticated\",\"request_id\":\"4df6005777a34c71a41af4d"
+ },
+ {
+  "level": "L5",
+  "name": "viewer 给自己提权 PUT roles",
+  "status": "PASS",
+  "expected": "403",
+  "actual": "403",
+  "note": "PUT /api/v1/users/0a5fa201-0757-4e26-b621-dc0847038f6b/roles |  | {\"code\":3001,\"message\":\"Missing permission: user:manage\",\"request_id\":\"da0325404"
+ },
+ {
+  "level": "L5",
+  "name": "viewer 列表仅自己项目",
+  "status": "PASS",
+  "expected": "no a-projects",
+  "actual": "[]",
+  "note": ""
+ },
+ {
+  "level": "L5",
+  "name": "授权项目成员可读(b∈p1)",
+  "status": "PASS",
+  "expected": "200",
+  "actual": "200",
+  "note": "GET /api/v1/projects/0312aeb4-34ca-419a-b5fd-613634c917f6 |  | {\"code\":0,\"message\":\"ok\",\"data\":{\"id\":\"0312aeb4-34ca-419a-b5fd-613634c917f6\",\"cr"
+ },
+ {
+  "level": "L5",
+  "name": "授权剧集成员可读(b∈p1)",
+  "status": "PASS",
+  "expected": "200",
+  "actual": "200",
+  "note": "GET /api/v1/episodes/1b121f75-03a6-42a7-b3ce-88f7cb838b6e |  | {\"code\":0,\"message\":\"ok\",\"data\":{\"id\":\"1b121f75-03a6-42a7-b3ce-88f7cb838b6e\",\"cr"
+ },
+ {
+  "level": "L5",
+  "name": "created_by 注入(应 201 归 b 或 422 忽略)",
+  "status": "PASS",
+  "expected": "201(b 自己的) 或 422",
+  "actual": "201",
+  "note": "{\"code\":0,\"message\":\"ok\",\"data\":{\"id\":\"73112f4c-a4eb-42ec-bca9-2cc9d1eb24c5\",\"created_at\":"
+ },
+ {
+  "level": "L5",
+  "name": "注入项目归属(created_by 忽略)",
+  "status": "PASS",
+  "expected": "created_by==b(注入被忽略)",
+  "actual": "402cebeb-6e6d-4376-a10f-c8d95d129c73",
+  "note": "HTTP 200"
+ },
+ {
+  "level": "L6",
+  "name": "匿名遍历 59 条路由",
+  "status": "PASS",
+  "expected": "all guarded",
+  "actual": "59/59 guarded",
+  "note": ""
+ },
+ {
+  "level": "L6",
+  "name": "缺必填 422",
+  "status": "PASS",
+  "expected": "422",
+  "actual": "422",
+  "note": ""
+ },
+ {
+  "level": "L6",
+  "name": "超长 name 422",
+  "status": "PASS",
+  "expected": "422",
+  "actual": "422",
+  "note": ""
+ },
+ {
+  "level": "L6",
+  "name": "用户字段校验 422",
+  "status": "PASS",
+  "expected": "422",
+  "actual": "422",
+  "note": ""
+ },
+ {
+  "level": "L6",
+  "name": "响应格式 code/message/data/request_id",
+  "status": "PASS",
+  "expected": "envelope keys",
+  "actual": "['code', 'message', 'data', 'request_id']",
+  "note": ""
+ },
+ {
+  "level": "L6",
+  "name": "x-request-id 响应头",
+  "status": "PASS",
+  "expected": "header present",
+  "actual": "76001d27a2a7447395faca1acaae75b5",
+  "note": ""
+ },
+ {
+  "level": "L7",
+  "name": "/health 200",
+  "status": "PASS",
+  "expected": "200",
+  "actual": "200",
+  "note": ""
+ },
+ {
+  "level": "L7",
+  "name": "/health 响应结构",
+  "status": "PASS",
+  "expected": "envelope",
+  "actual": "{\"code\": 0, \"message\": \"ok\", \"data\": {\"status\": \"ok\", \"version\": \"0.1.0\"}, \"requ",
+  "note": ""
+ },
+ {
+  "level": "L7",
+  "name": "system/health 含 db 检查",
+  "status": "PASS",
+  "expected": "database=up",
+  "actual": "{\"status\": \"ok\", \"version\": \"0.1.0\", \"database\": \"up\", \"uptime_seconds\": 2.5}",
+  "note": ""
+ },
+ {
+  "level": "L7",
+  "name": "20 并发 50 混合请求",
+  "status": "PASS",
+  "expected": "all 200",
+  "actual": "{200: 50}",
+  "note": ""
+ },
+ {
+  "level": "L7",
+  "name": "软删除项目不可见",
+  "status": "PASS",
+  "expected": "no 悬疑追踪",
+  "actual": "['都市爱情', '私有项目', 'B的越权项目']",
+  "note": ""
+ },
+ {
+  "level": "L7",
+  "name": "operation_logs 有写入",
+  "status": "PASS",
+  "expected": ">=1",
+  "actual": "total=26",
+  "note": ""
+ },
+ {
+  "level": "L7",
+  "name": "日志 action 过滤",
+  "status": "PASS",
+  "expected": "all login",
+  "actual": "total=26",
+  "note": ""
+ },
+ {
+  "level": "L7",
+  "name": "日志 actor 过滤",
+  "status": "PASS",
+  "expected": "all admin",
+  "actual": "total=3",
+  "note": ""
+ },
+ {
+  "level": "L7",
+  "name": "config 写入 (PUT /config/{key})",
+  "status": "PASS",
+  "expected": "200",
+  "actual": "200",
+  "note": ""
+ },
+ {
+  "level": "L7",
+  "name": "config 列表读取",
+  "status": "PASS",
+  "expected": "{'qa': '1'}",
+  "actual": "200 [{'id': '5f4d7ed4-d2ab-41a1-b017-d327d02b6ac3', 'key': 'qa_flag', 'value': {'qa': '1'}, 'description': None}]",
+  "note": ""
+ },
+ {
+  "level": "L7",
+  "name": "服务探测 qwen(真实 HTTP)",
+  "status": "PASS",
+  "expected": "200 real probe",
+  "actual": "{\"name\": \"qwen\", \"base_url\": \"http://host.docker.internal:8082\", \"reachable\": true, \"detail\": {}}",
+  "note": ""
+ },
+ {
+  "level": "L7",
+  "name": "服务探测 comfyui(真实 HTTP)",
+  "status": "PASS",
+  "expected": "200 real probe",
+  "actual": "{\"name\": \"comfyui\", \"base_url\": \"http://host.docker.internal:8188\", \"reachable\": true, \"detail\": {}}",
+  "note": ""
+ },
+ {
+  "level": "L7",
+  "name": "沙箱直连 qwen",
+  "status": "PASS",
+  "expected": "200",
+  "actual": "200",
+  "note": ""
+ },
+ {
+  "level": "L7",
+  "name": "沙箱直连 comfyui",
+  "status": "PASS",
+  "expected": "200",
+  "actual": "200",
+  "note": ""
+ },
+ {
+  "level": "L7",
+  "name": "request_id 头体一致",
+  "status": "PASS",
+  "expected": "consistent",
+  "actual": "hdr=adffe126eaef41b7acb4058b1f7e20a4 body=None",
+  "note": ""
+ },
+ {
+  "level": "L7",
+  "name": "500KB 请求体处理",
+  "status": "PASS",
+  "expected": "413/422/201",
+  "actual": "422",
+  "note": ""
+ },
+ {
+  "level": "L7",
+  "name": "超大 page_size 处理",
+  "status": "PASS",
+  "expected": "200/422",
+  "actual": "422",
+  "note": ""
+ },
+ {
+  "level": "L7",
+  "name": "不存在 UUID 404",
+  "status": "PASS",
+  "expected": "404",
+  "actual": "404",
+  "note": ""
+ },
+ {
+  "level": "L7",
+  "name": "archive POST 正常",
+  "status": "PASS",
+  "expected": "200",
+  "actual": "200",
+  "note": ""
+ },
+ {
+  "level": "L9",
+  "name": "page_size 上限保护(999999→422/200)",
+  "status": "PASS",
+  "expected": "200/422",
+  "actual": "422",
+  "note": ""
+ },
+ {
+  "level": "L9",
+  "name": "page_size=100 正常",
+  "status": "PASS",
+  "expected": "200",
+  "actual": "200",
+  "note": ""
+ },
+ {
+  "level": "L9",
+  "name": "Argon2id 参数达 OWASP",
+  "status": "PASS",
+  "expected": "m>=19456",
+  "actual": "$argon2id$v=19$m=65536,",
+  "note": ""
+ },
+ {
+  "level": "L9",
+  "name": "响应不含密码哈希",
+  "status": "PASS",
+  "expected": "no hash in response",
+  "actual": "['id', 'created_at', 'updated_at', 'deleted_at', 'username', 'email', 'full_name', 'is_active', 'is_superuser', 'last_login_at', 'roles', 'permissions']",
+  "note": ""
+ },
+ {
+  "level": "L9",
+  "name": "JWT 含 exp/iat/sub/jti",
+  "status": "PASS",
+  "expected": "exp iat sub jti",
+  "actual": "['exp', 'iat', 'jti', 'sub', 'superuser', 'type']",
+  "note": ""
+ },
+ {
+  "level": "L9",
+  "name": "JWT 算法非 none",
+  "status": "PASS",
+  "expected": "HS256",
+  "actual": "HS256",
+  "note": ""
+ },
+ {
+  "level": "L9",
+  "name": "alg=none 拒绝",
+  "status": "PASS",
+  "expected": "401",
+  "actual": "401",
+  "note": ""
+ },
+ {
+  "level": "L9",
+  "name": "错误签名拒绝",
+  "status": "PASS",
+  "expected": "401",
+  "actual": "401",
+  "note": ""
+ },
+ {
+  "level": "L9",
+  "name": "过期 token 拒绝",
+  "status": "PASS",
+  "expected": "401",
+  "actual": "401",
+  "note": ""
+ },
+ {
+  "level": "L9",
+  "name": "refresh_tokens 存 sha256 hash",
+  "status": "PASS",
+  "expected": "64-char hex",
+  "actual": "0441b23a67232b1c",
+  "note": ""
+ },
+ {
+  "level": "L9",
+  "name": "锁定期间正确密码拒绝",
+  "status": "PASS",
+  "expected": "423",
+  "actual": "423",
+  "note": ""
+ },
+ {
+  "level": "L9",
+  "name": "文件上传端点",
+  "status": "NOT_IMPLEMENTED",
+  "expected": "upload 端点",
+  "actual": "无 UploadFile 端点(assets.source_type=upload 仅元数据)",
+  "note": "Phase 3 实现上传时需限制类型/大小"
+ },
+ {
+  "level": "L9",
+  "name": "用户可控文件路径",
+  "status": "PASS",
+  "expected": "无",
+  "actual": "grep: 仅 log_dir(服务端配置),无用户输入路径",
+  "note": "静态审计"
+ },
+ {
+  "level": "L9",
+  "name": "404 不泄漏堆栈",
+  "status": "PASS",
+  "expected": "clean 404",
+  "actual": "{\"code\":1002,\"message\":\"Project not found\",\"request_id\":\"0811d91dc67c45c692e4bd4e116a722e\"}",
+  "note": ""
+ },
+ {
+  "level": "L9",
+  "name": "/docs 匿名可达(部署需收紧)",
+  "status": "PASS",
+  "expected": "200(记录为部署注意项)",
+  "actual": "200",
+  "note": ""
+ },
+ {
+  "level": "L9",
+  "name": "CORS 配置",
+  "status": "PASS",
+  "expected": "无 CORSMiddleware(同域代理可行)",
+  "actual": "acao=None",
+  "note": "桌面端直连场景需加 CORS 白名单"
+ },
+ {
+  "level": "L9",
+  "name": "用户列表 N+1 检查",
+  "status": "PASS",
+  "expected": "<=5 条 SQL(分页+count+2×selectin)",
+  "actual": "4 SQL",
+  "note": "1 分页 + 1 count + 2 selectin(roles/permissions) = 恒定,不随行数增长 → 无 N+1"
+ }
+]

@@ -39,8 +39,12 @@ class AlreadyExistsError(AppError):
 
 
 class PermissionDeniedError(AppError):
-    def __init__(self, message: str = "Permission denied", **kw) -> None:
-        super().__init__(ErrorCode.PERMISSION_DENIED, message, **kw)
+    def __init__(self, code: int | str = ErrorCode.PERMISSION_DENIED, message: str | None = None, **kw) -> None:
+        if isinstance(code, str):
+            # called as PermissionDeniedError("message") or (ErrorCode.X, "message")
+            if message is None:
+                code, message = ErrorCode.PERMISSION_DENIED, code
+        super().__init__(code, message, **kw)
 
 
 class AuthenticationError(AppError):

@@ -36,9 +36,7 @@ ROLES: dict[str, list[str]] = {
     "editor": [
         "project:create", "project:read", "project:write",
     ],
-    "viewer": [
-        "project:read",
-    ],
+    "viewer": [],
 }
 
 
@@ -65,8 +63,15 @@ def seed_roles(session: Session, permissions: dict) -> dict[str, object]:
         if role is None:
             role = Role(name=name, description=f"System role: {name}", is_system=True)
             session.add(role)
-        role.permissions = [permissions[c] for c in codes if c in permissions]
         result[name] = role
+    session.flush()
+    # F8: reconcile permission mappings on every run (idempotent upsert).
+    # Roles keep custom roles' extra permissions only if is_system is False.
+    for name, codes in ROLES.items():
+        role = result[name]
+        desired = [permissions[c] for c in codes if c in permissions]
+        if role.is_system:
+            role.permissions = desired
     session.flush()
     return result
 

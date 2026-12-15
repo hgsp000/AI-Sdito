@@ -23,6 +23,6 @@ class Script(TimestampMixin, SoftDeleteMixin, Base):
     version: Mapped[int] = mapped_column(Integer, default=1)
     word_count: Mapped[int] = mapped_column(Integer, default=0)
     generated_by: Mapped[str | None] = mapped_column(String(64))
-    metadata_: Mapped[dict] = mapped_column("metadata", JSONType, default=dict)
+    _meta: Mapped[dict] = mapped_column("metadata", JSONType, default=dict)
 
     episode: Mapped["Episode"] = relationship(back_populates="script")  # noqa: F821

@@ -9,6 +9,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
 from app.core.exceptions import AppError, AuthenticationError
+from app.core.logging import request_id_ctx
 from app.core.responses import ErrorCode
 from app.db.session import get_session
 from app.models.refresh_token import RefreshToken
@@ -17,6 +18,14 @@ from app.models.user import User
 bearer_scheme = HTTPBearer(auto_error=False)
 
 DbSession = Annotated[Session, Depends(get_session)]
+
+
+def get_request_id() -> str | None:
+    """F10: expose the request id resolved by the middleware for envelope stamping."""
+    return request_id_ctx.get()
+
+
+RequestId = Annotated[str | None, Depends(get_request_id)]
 
 
 def get_current_user(

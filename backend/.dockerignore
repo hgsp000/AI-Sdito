@@ -1,0 +1,36 @@
+# VCS
+.git
+.gitignore
+
+# Python
+__pycache__
+*.py[cod]
+*.egg-info
+.eggs
+build
+dist
+.venv
+venv
+
+# Tests / tooling
+tests
+.pytest_cache
+.coverage
+htmlcov
+acceptance_*.py
+
+# Runtime / data (mounted or env-provided)
+logs
+*.log
+data
+*.db
+*.sqlite3
+
+# Env / docs
+.env
+.env.*
+*.md
+docs
+Dockerfile
+.dockerignore
+docker-compose.yml

@@ -1,6 +1,6 @@
 import uuid
 
-from sqlalchemy import BigInteger, ForeignKey, String
+from sqlalchemy import BigInteger, ForeignKey, String, Integer
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base, TZDateTime, new_uuid
@@ -12,7 +12,7 @@ from datetime import datetime as _dt
 class OperationLog(Base):
     __tablename__ = "operation_logs"
 
-    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    id: Mapped[int] = mapped_column(BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True)
     actor_user_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("users.id", ondelete="SET NULL"), index=True
     )

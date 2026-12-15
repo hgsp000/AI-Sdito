@@ -1,0 +1,30 @@
+DB ready: /tmp/acceptance_db/qa_acceptance.db
+server up, pid 215047
+[+] [L3] 注册 admin_test: expected=200/201 actual=201 
+[+] [L3] 重复注册拒绝: expected=409 actual=409 {"code":4001,"message":"Username already exists","request_id":"5f499838ef544c47b4a64dd4cf8b7bbc"}
+[+] [L3] 管理员授予 admin 角色: expected=200 actual=200 
+[+] [L3] admin 创建 user_a_test: expected=200/201 actual=201 
+[+] [L3] admin 创建 user_b_test: expected=200/201 actual=201 
+[+] [L3] 正确登录 user_a/b: expected=200/200 actual=200/200 
+[+] [L3] 错误密码 401: expected=401 actual=401 {"code":2004,"message":"Invalid credentials","request_id":"c23ef7c018804b45a6738021eb72de38"}
+[+] [L3] Access Token 验证 (/me): expected=200 actual=200 
+[+] [L3] Refresh Token 刷新: expected=200 + new token actual=200 new=True 
+[+] [L3] 旧 Refresh 重用拒绝(轮换): expected=400/401 actual=401 {"code":2003,"message":"Refresh token revoked or expired","request_id":"95cd8111bbe74cb6a1b06cf778e1
+[+] [L3] 退出登录: expected=200 actual=200 
+[+] [L3] 登出后 refresh 失效: expected=400/401 actual=401 
+[+] [L3] 伪造 Token 拒绝: expected=401 actual=401 
+[+] [L3] 密码非明文(Argon2id): expected=$argon2id$... actual=$argon2id$v=19$m=65536,t=3,p=4 
+[+] [L3] 修改自己的密码: expected=200 actual=200 {"code":0,"message":"ok","data":{"updated":true},"request_id":null}
+[+] [L3] 新密码登录: expected=200 actual=200 
+[+] [L3] 用户资料修改: expected=200 full_name actual=200 
+[+] [L3] 管理员停用用户: expected=200 actual=200 
+[+] [L3] 停用后拒绝登录: expected=401/403/423 actual=403 {"code":2006,"message":"User account is inactive","request_id":"fc117bd0dfc74a3dbe57ef5fc86831e8"}
+[+] [L3] 管理员恢复用户: expected=200 actual=200 
+[+] [L3] 恢复后登录: expected=200 actual=200 
+[+] [L3] admin 可见用户列表: expected=200 actual=200 
+[+] [L3] 普通用户被拒: expected=403 actual=403 
+[+] [L3] 5 败锁定 423: expected=423 actual=423 
+[+] [L3] 管理员解锁: expected=200 actual=200 
+[+] [L3] 解锁后登录: expected=200 actual=200 
+
+PART1 done: 26 / 26

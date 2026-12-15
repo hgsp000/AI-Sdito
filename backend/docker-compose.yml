@@ -1,0 +1,59 @@
+# AI Short Drama Studio — core backend + Postgres
+# Usage:
+#   cp .env.example .env   # then set SECRET_KEY, SEED_ADMIN_PASSWORD, DATABASE_URL
+#   docker compose up -d --build
+#   docker compose logs -f api
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: drama-db
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-drama}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-drama}
+      POSTGRES_DB: ${POSTGRES_DB:-drama_studio}
+    volumes:
+      - drama_pgdata:/var/lib/postgresql/data
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-drama} -d ${POSTGRES_DB:-drama_studio}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: drama-api
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:-production}
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://drama:drama@db:5432/drama_studio}
+      SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY in .env (openssl rand -hex 32)}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:?set SEED_ADMIN_PASSWORD in .env}
+      SEED_ADMIN_USERNAME: ${SEED_ADMIN_USERNAME:-admin}
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-admin@drama-studio.local}
+      SEED_ON_START: ${SEED_ON_START:-true}
+      SEED_DEMO: ${SEED_DEMO:-false}
+      CORS_ORIGINS: ${CORS_ORIGINS:-["http://localhost:3000","tauri://localhost"]}
+      COMFYUI_BASE_URL: ${COMFYUI_BASE_URL:-http://host.docker.internal:8188}
+      QWEN_BASE_URL: ${QWEN_BASE_URL:-http://host.docker.internal:8082}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      LOG_JSON: ${LOG_JSON:-true}
+      WEB_CONCURRENCY: ${WEB_CONCURRENCY:-2}
+    ports:
+      - "${API_PORT:-8090}:8090"
+    volumes:
+      - drama_logs:/app/logs
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+volumes:
+  drama_pgdata:
+  drama_logs:

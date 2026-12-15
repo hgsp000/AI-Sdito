@@ -1,0 +1,77 @@
+[+] [L5] user_c viewer 登录: expected=200 actual=ok 
+[+] [L4] 创建项目一 都市爱情: expected=201 actual=201 
+[+] [L4] 创建项目二 悬疑追踪: expected=201 actual=201 
+[+] [L4] 修改项目: expected=200 updated actual=200 updated desc 
+[+] [L4] 项目列表: expected=200 total>=2 actual=200 total=21 
+[+] [L4] 项目详情: expected=200 actual=200 
+[+] [L4] 项目搜索: expected=search filters actual=200 ['悬疑追踪'] 
+[+] [L4] 分页 page_size=1: expected=1 item total>=2 actual=items=1 total=21 
+[+] [L4] 添加成员 user_b: expected=201 actual=201 
+[+] [L4] 重复成员 409: expected=409 actual=409 
+[+] [L4] 成员访问项目: expected=200 actual=200 
+[+] [L4] 移除成员: expected=200 actual=200 
+[+] [L4] 归档项目: expected=200 actual=200 
+[+] [L4] 恢复项目: expected=200 unarchived actual=200 status=active 
+[+] [L4] 软删除项目二: expected=200 deleted actual=200 
+[+] [L4] 删除后 404: expected=404 actual=404 
+[+] [L4] 创建剧集: expected=201 actual=201 
+[+] [L4] 重复剧集号 409: expected=409 actual=409 
+[+] [L4] 剧集详情: expected=200 actual=200 
+[+] [L4] 剧本 GET(无剧本时 404 合理): expected=200/404 actual=404 
+[+] [L4] 剧本 upsert: expected=200 actual=200 
+[+] [L4] 剧本版本递增: expected=version increments actual=v1=1 v2=2 
+[+] [L4] 创建角色: expected=201 actual=201 
+[+] [L4] 创建场景: expected=201 actual=201 
+[+] [L4] 创建素材(关联剧集/角色/场景): expected=201 actual=201 
+[+] [L4] 素材按角色过滤: expected=filtered actual=total=1 
+[!] [L5] viewer 未授权项目 GET 拒绝: expected=403 actual=200 GET /api/v1/projects/9bd61a29-757b-414b-a3da-926324107c28 | seed 给 viewer 也发了 project:read → require_project_a
+[+] [L5] viewer 未授权项目 PATCH 拒绝: expected=403 actual=403 PATCH /api/v1/projects/9bd61a29-757b-414b-a3da-926324107c28 |  | {"code":3002,"message":"Project access denied
+[+] [L5] viewer 未授权项目 DELETE 拒绝: expected=403 actual=403 DELETE /api/v1/projects/9bd61a29-757b-414b-a3da-926324107c28 |  | {"code":3001,"message":"Missing permission: 
+[!] [L5] viewer 未授权剧集 GET 拒绝: expected=403 actual=200 GET /api/v1/episodes/0e897510-177f-4683-a6f4-2b0525097d4c | 同 project:read 全局读 | {"code":0,"message":"ok","dat
+[+] [L5] viewer 未授权剧本 PUT 拒绝: expected=403 actual=403 PUT /api/v1/episodes/0e897510-177f-4683-a6f4-2b0525097d4c/script |  | {"code":3002,"message":"Project access d
+[+] [L5] viewer 未授权角色 PATCH 拒绝: expected=403 actual=403 PATCH /api/v1/characters/d4db3f2e-81e2-4417-b9c6-dfec80f498a8 |  | {"code":3002,"message":"Project access deni
+[+] [L5] viewer 未授权场景 DELETE 拒绝: expected=403 actual=403 DELETE /api/v1/scenes/963b7d01-b39d-40a4-b656-a6ff3886a046 |  | {"code":3002,"message":"Project access denied"
+[!] [L5] viewer 未授权素材 GET 拒绝: expected=403 actual=200 GET /api/v1/assets/4d1bf967-80bf-49df-b42f-ad41575c215f | 同 project:read 全局读 | {"code":0,"message":"ok","data"
+[+] [L5] viewer 未授权成员管理拒绝: expected=403 actual=403 POST /api/v1/projects/36a49363-909c-467a-8178-6979b24c6c6e/members |  | {"code":3002,"message":"Project access
+[+] [L5] editor 全局读可见(设计如此): expected=200 actual=200 GET /api/v1/projects/9bd61a29-757b-414b-a3da-926324107c28 |  | {"code":0,"message":"ok","data":{"id":"9bd61a29
+[!] [L5] editor 非成员 PATCH 拒绝: expected=403 actual=200 PATCH /api/v1/projects/9bd61a29-757b-414b-a3da-926324107c28 | require_project_access: min_role=None 走 global_r
+[+] [L5] 管理员接口 users 拒绝(viewer): expected=403 actual=403 GET /api/v1/users |  | {"code":3001,"message":"Missing permission: user:manage","request_id":"25c6961fa
+[+] [L5] 管理员接口 roles POST 拒绝(viewer): expected=403 actual=403 POST /api/v1/roles |  | {"code":3001,"message":"Missing permission: role:manage","request_id":"5563b8c5c
+[+] [L5] 管理员接口 system/stats 拒绝(viewer): expected=403 actual=403 GET /api/v1/system/stats |  | {"code":3001,"message":"Missing permission: system:read","request_id":"4e30a3e77
+[+] [L5] 管理员接口 system/config 拒绝(viewer): expected=403 actual=403 GET /api/v1/system/config |  | {"code":3001,"message":"Missing permission: system:config","request_id":"1ca5f0
+[+] [L5] system/health 公开: expected=200 actual=200 GET /api/v1/system/health |  | {"code":0,"message":"ok","data":{"status":"ok","version":"0.1.0","database":"up
+[+] [L5] 未登录 /me 拒绝: expected=401 actual=401 GET /api/v1/auth/me |  | {"code":2001,"message":"Not authenticated","request_id":"e9cca6af41c24d2fb8f607f
+[+] [L5] 无 token 项目列表拒绝: expected=401 actual=401 GET /api/v1/projects |  | {"code":2001,"message":"Not authenticated","request_id":"5e70fd331aa045cd80db58f
+[+] [L5] viewer 给自己提权 PUT roles: expected=403 actual=403 PUT /api/v1/users/cd643c51-ddaa-46a4-89ca-cd12c6deb763/roles |  | {"code":3001,"message":"Missing permission: 
+[+] [L5] viewer 列表仅自己项目: expected=no a-projects actual=['私有项目', '都市爱情', 'B的越权项目', '都市爱情', '私有项目', '私有项目', 'B的越权项目', '都市爱情', '私有项目', 'B的越权项目', '都市爱情', '都市爱情', '私有项目', 'B的越权项目', '私有项目', 'B的越权项目', 'x', '都市爱情', '都市爱情', '私有项目'] 
+[+] [L5] 授权项目成员可读(b∈p1): expected=200 actual=200 GET /api/v1/projects/36a49363-909c-467a-8178-6979b24c6c6e |  | {"code":0,"message":"ok","data":{"id":"36a49363
+[+] [L5] 授权剧集成员可读(b∈p1): expected=200 actual=200 GET /api/v1/episodes/0e897510-177f-4683-a6f4-2b0525097d4c |  | {"code":0,"message":"ok","data":{"id":"0e897510
+[+] [L5] created_by 注入(应 201 归 b 或 422 忽略): expected=201(b 自己的) 或 422 actual=201 {"code":0,"message":"ok","data":{"id":"c93a7f9a-af4a-4a03-964e-3086b51f5b4b","created_at":
+[!] [L5] 注入项目归属校验: expected=403 actual=200 GET /api/v1/projects/c93a7f9a-af4a-4a03-964e-3086b51f5b4b | a 是 editor(project:read) 全局可读 — 设计语义下成立; created_b
+[+] [L6] 匿名遍历 59 条路由: expected=all guarded actual=59/59 guarded 
+[+] [L6] 缺必填 422: expected=422 actual=422 
+[+] [L6] 超长 name 422: expected=422 actual=422 
+[+] [L6] 用户字段校验 422: expected=422 actual=422 
+[+] [L6] 响应格式 code/message/data/request_id: expected=envelope keys actual=['code', 'message', 'data', 'request_id'] 
+[+] [L6] x-request-id 响应头: expected=header present actual=f9fb3221177e492ca6daed2e611d42d7 
+[+] [L7] /health 200: expected=200 actual=200 
+[+] [L7] /health 响应结构: expected=envelope actual={"code": 0, "message": "ok", "data": {"status": "ok", "version": "0.1.0"}, "requ 
+[+] [L7] system/health 含 db 检查: expected=database=up actual={"status": "ok", "version": "0.1.0", "database": "up", "uptime_seconds": 2.4} 
+[+] [L7] 20 并发 50 混合请求: expected=all 200 actual={200: 50} 
+[+] [L7] 软删除项目不可见: expected=no 悬疑追踪 actual=['私有项目', 'B的越权项目', '都市爱情', 'B的越权项目', '都市爱情', '私有项目', '私有项目', 'B的越权项目', '都市爱情', '私有项目', 'B的越权项目', '都市爱情', '都市爱情', '私有项目', 'B的越权项目', '私有项目', 'B的越权项目', 'x', '都市爱情', '都市爱情'] 
+[+] [L7] operation_logs 有写入: expected=>=1 actual=total=103 
+[+] [L7] 日志 action 过滤: expected=all login actual=total=103 
+[+] [L7] 日志 actor 过滤: expected=all admin actual=total=16 
+[+] [L7] config 写入 (PUT /config/{key}): expected=200 actual=200 
+[+] [L7] config 列表读取: expected={'qa': '1'} actual=200 [{'id': '9e80b5dc-19b6-473e-a097-be067f81cbb9', 'key': 'qa_flag', 'value': {'qa': '1'}, 'description': None}] 
+[+] [L7] 服务探测 qwen(真实 HTTP): expected=200 real probe actual={"name": "qwen", "base_url": "http://host.docker.internal:8082", "reachable": true, "detail": {}} 
+[+] [L7] 服务探测 comfyui(真实 HTTP): expected=200 real probe actual={"name": "comfyui", "base_url": "http://host.docker.internal:8188", "reachable": true, "detail": {}} 
+[+] [L7] 沙箱直连 qwen: expected=200 actual=200 
+[+] [L7] 沙箱直连 comfyui: expected=200 actual=200 
+[+] [L7] request_id 头体一致: expected=consistent actual=hdr=82c543b66755461eaf39dcff60c5692e body=None 
+[+] [L7] 500KB 请求体处理: expected=413/422/201 actual=422 
+[+] [L7] 超大 page_size 处理: expected=200/422 actual=422 
+[+] [L7] 不存在 UUID 404: expected=404 actual=404 
+[+] [L7] archive POST 正常: expected=200 actual=200 
+
+PART2 done: 70/75

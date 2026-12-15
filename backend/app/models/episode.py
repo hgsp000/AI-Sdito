@@ -24,7 +24,7 @@ class Episode(TimestampMixin, SoftDeleteMixin, Base):
     synopsis: Mapped[str | None] = mapped_column(Text)
     status: Mapped[str] = mapped_column(String(32), default="draft")
     duration_seconds: Mapped[int | None] = mapped_column(Integer)
-    metadata_: Mapped[dict] = mapped_column("metadata", JSONType, default=dict)
+    _meta: Mapped[dict] = mapped_column("metadata", JSONType, default=dict)
 
     project: Mapped["Project"] = relationship(back_populates="episodes")  # noqa: F821
     script: Mapped["Script | None"] = relationship(  # noqa: F821

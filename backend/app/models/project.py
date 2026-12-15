@@ -18,7 +18,7 @@ class Project(TimestampMixin, SoftDeleteMixin, Base):
     project_type: Mapped[str] = mapped_column(String(32), default="vertical_drama")
     status: Mapped[str] = mapped_column(String(32), default="active", index=True)
     created_by: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"), index=True)
-    metadata_: Mapped[dict] = mapped_column("metadata", JSONType, default=dict)
+    _meta: Mapped[dict] = mapped_column("metadata", JSONType, default=dict)
     archived_at: Mapped[datetime | None] = mapped_column(TZDateTime)
 
     creator: Mapped["User"] = relationship(lazy="selectin")  # noqa: F821
