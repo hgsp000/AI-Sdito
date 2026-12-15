@@ -1,6 +1,6 @@
 # AGENTS.md — AI Short Drama Studio 仓库记忆
 
-> 最后更新:2026-12-15 · Phase 1 进行中(M1–M5 代码完成,40 测试全绿)
+> 最后更新:2026-12-15 · **Phase 2 验收通过(判定 A)** · M1–M6 完成,F1–F10 修复关闭,40 测试全绿
 
 ## 项目概况
 
@@ -8,32 +8,40 @@ AI 真人短剧自动化生产平台后端。FastAPI + SQLAlchemy 2.x(sync)+ JWT
 SQLite/PostgreSQL 双兼容,统一响应 `{code, message, data, request_id}`。
 
 - 宿主:`ubuntu@persistent-maxwell`,Ubuntu 24.04.3,NVIDIA L40 48GB
-- 工作区:`/workspace`(持久卷),venv:`/workspace/.venv`
+- 工作区:`/workspace`(持久卷),venv:`/workspace/.venv`(Python 3.13)
 - 后端:`/workspace/backend`(包名 drama_studio_backend,已 editable 安装)
 - 规划文档:`/workspace/docs/`(ARCHITECTURE / DATABASE_DESIGN / API_DESIGN / DEVELOPMENT_PLAN)
+- 验收文档:`/workspace/docs/acceptance/`(ACCEPTANCE_ISSUES / PHASE2_ACCEPTANCE_REPORT)
 - Phase 0 审计:`/workspace/PHASE0_ENVIRONMENT_AUDIT.md`、`PHASE0_HOST_SUPPLEMENT.md`
+- 外部服务:ComfyUI `:8188`、Qwen llama-server `:8082`(经 `host.docker.internal` 桥接)
 
 ## 常用命令
 
 ```bash
 cd /workspace/backend
-/workspace/.venv/bin/python -m pytest tests/ -q        # 跑测试(40 个)
-/workspace/.venv/bin/python -m pytest tests/test_auth.py::test_login_lockout -q  # 单个
-/workspace/.venv/bin/python -m uvicorn app.main:create_app --factory --port 8090  # 起服务
-alembic upgrade head                                    # 迁移
+/workspace/.venv/bin/python -m pytest tests/ -q                    # 40 个测试
+/workspace/.venv/bin/python -m pytest tests/test_auth.py::test_login_lockout -q
+/workspace/.venv/bin/python -m uvicorn app.main:create_app --factory --port 8090
+/workspace/.venv/bin/python -m alembic upgrade head                # 迁移
+/workspace/.venv/bin/python acceptance_harness.py all             # part1 验收(26 项)
+/workspace/.venv/bin/python acceptance_part2.py                   # part2 验收(93 项)
+
+# 起服务做 live 探针(独立库,避免污染)
+DATABASE_URL="sqlite:////tmp/acceptance_db/x.db" SEED_ON_START=true \
+  nohup /workspace/.venv/bin/python -m uvicorn app.main:app --port 18097 --log-level warning &
 ```
 
 ## 模块完成度(对照 DEVELOPMENT_PLAN 里程碑)
 
 | 里程碑 | 模块 | 状态 |
 |---|---|---|
-| M1 | A 基础架构(config/responses/exceptions/logging/pagination/main) | ✅ 代码+测试 |
-| M2 | B 数据库(15 模型、session 双兼容、Alembic `7f00455c991a`、seed) | ✅ 代码+测试 |
-| M3 | C 用户系统(auth/users/roles/permissions、锁定解锁、JWT 轮换) | ✅ 代码+测试 |
-| M4 | D+E 项目+短剧业务(projects/members/episodes/scripts/characters/scenes/assets) | ✅ 代码+测试 |
-| M5 | F 系统管理(health/stats/operation-logs/config/comfyui·qwen 探测) | ✅ 代码+测试 |
-| M6 | 部署准备(Dockerfile、compose、.env.example、README) | ⬜ 未开始 |
-| M7 | 验收文档(四类报告 + git 历史整理) | ⬜ 未开始 |
+| M1 | A 基础架构(config/responses/exceptions/logging/pagination/main) | ✅ |
+| M2 | B 数据库(16 模型、session 双兼容、Alembic `7f00455c991a`、seed) | ✅ |
+| M3 | C 用户系统(auth/users/roles/permissions、锁定解锁、JWT 轮换) | ✅ |
+| M4 | D+E 项目+短剧业务(projects/members/episodes/scripts/characters/scenes/assets) | ✅ |
+| M5 | F 系统管理(health/stats/operation-logs/config/comfyui·qwen 探测) | ✅ |
+| M6 | 部署准备(Dockerfile、compose、.env.example、.dockerignore、.gitignore、README) | ✅ |
+| M7 | 验收文档(判定 A)+ 验收脚本(part1/part2) | ✅ |
 
 测试分布:test_health(3) test_auth(9) test_users(11) test_projects(7) test_drama(4) test_system(6) = **40 passed**。
 
@@ -64,22 +72,73 @@ alembic upgrade head                                    # 迁移
 6. **路由拆分**:`projects.router` 挂 `/projects/{pid}/...`;`projects.drama_router`
    挂顶层(`/episodes/{eid}` 等 12 条),两者都在 `router.py` include。
 7. **软删除**:所有业务表带 `deleted_at`;查询需 `.filter(deleted_at.is_(None))`。
-8. Alembic 初始 revision 为 `7f00455c991a`(旧的 `4ce466662679` 已删除替换)。
+8. **Alembic** 初始 revision `7f00455c991a`(旧的 `4ce466662679` 已删);
+   `operation_logs.id` 用 `BigInteger().with_variant(sa.Integer(), "sqlite")` 兼容 SQLite 自增。
+9. **权限读写隔离(F1/F2)**:viewer 角色权限为 `[]`(仅经项目成员身份获读);
+   `require_project_access(min_role=...)` 区分读/写路径 —— 写端点必须传 `min_role`,
+   否则全局 `project:read` 用户可 PATCH 非成员项目。
+10. **生产启动校验(F3)**:`config.py::validate_settings()` 在 `create_app()` 内调用;
+    `environment=production` 且 `SECRET_KEY` 为默认值(或 `SEED_ADMIN_PASSWORD=admin123456`)
+    → `ValueError` 拒绝启动。开发/测试保留默认值零配置可跑。
+11. **成功响应 request_id(F10)**:`projects.py` 的成功返回统一经模块级 `ok()` 辅助
+    (读 `request_id_ctx`),不要直接 `return ApiResponse(...)` 否则 body.request_id 为 null。
+12. **操作日志埋点(F6)**:`project_service` 写函数带 `actor` 参数,经 `_log()`
+    (best-effort,失败 rollback + 记日志,不阻断主写)调 `system_service.write_log()`。
+
+## 验收体系
+
+- `acceptance_harness.py`(part1,L3/L4 用户+项目,26 项)+ `acceptance_part2.py`(L4–L9,93 项)。
+- 结果 JSON:`/tmp/acceptance_db/results_part1.json`、`results_part2.json`。
+- 运行配置:`DATABASE_URL=sqlite:////tmp/acceptance_db/qa_acceptance.db`、`PORT=18099`、
+  `SEED_ON_START=false`、`LOG_LEVEL=WARNING`。
+- 最新结果:part1 **26/26**、part2 **92/93**(L4 25/25、L5 26/26、L6 6/6、L7 19/19、L9 16/17)。
+  唯一非 PASS = L9 文件上传端点 NOT_IMPLEMENTED(Phase 3,与 F11 同源)。
+- 沙箱限制:无 docker daemon → L7 Docker Compose 构建标 BLOCKED,以 uvicorn 生命周期替代。
+
+## F1–F11 修复状态(详见 docs/acceptance/ACCEPTANCE_ISSUES.md)
+
+| 项 | 内容 | 状态 |
+|---|---|---|
+| F1 | viewer 角色权限 `[]` | ✅ |
+| F2 | 读/写路径 `min_role` 隔离 | ✅ |
+| F3 | 生产默认 secret/密码启动校验 | ✅ |
+| F4 | Dockerfile / compose / .env.example | ✅ |
+| F5 | backend/README.md | ✅ |
+| F6 | operation_logs 写操作埋点 | ✅ |
+| F7 | CORSMiddleware 白名单 | ✅ |
+| F8 | seed 系统角色权限幂等重算 | ✅ |
+| F9 | 生产关闭 /docs /openapi.json | ✅ |
+| F10 | request_id 成功响应头体一致 | ✅ |
+| F11 | 文件上传类型/大小限制 | ⏳ Phase 3(与 L9 同源) |
+
+## Docker 部署
+
+- `backend/Dockerfile`:python:3.13-slim,非 root 用户 `drama`,`pip install .` +
+  `alembic upgrade head && uvicorn`,`HEALTHCHECK` 打 `/health`,端口 8090。
+- `backend/docker-compose.yml`:`db`(postgres:16-alpine,卷 `drama_pgdata`,宿主 5433)+
+  `api`(卷 `drama_logs`,`depends_on: service_healthy`,`extra_hosts: host.docker.internal`)。
+- 部署:`cp .env.example .env` → 填 `SECRET_KEY`(`openssl rand -hex 32`)/
+  `SEED_ADMIN_PASSWORD`/`DATABASE_URL` → `docker compose up -d --build`。
+- 沙箱内无 docker daemon,镜像构建需在宿主机执行。
 
 ## Git 状态
 
-- 分支上已有:`9f28425`(docs)+ `baab665`(M1/M2)。
-- **M3–M5 + 测试修复未提交**(工作区:5 个 endpoints、5 个 services、5 个 schemas、
-  conftest、5 个测试文件、session/exceptions 修复、新 alembic revision)。
-- 提交时排除:`__pycache__/`、`*.egg-info/`、`backend/logs/`(建议加 .gitignore)。
+- 分支 `master`,3 个提交:
+  - `9f28425` docs: Phase 0 audit + 设计文档
+  - `baab665` feat(M1,M2): skeleton + core + 16 模型 + alembic + seed
+  - `3220a2b` feat(M2-M6): endpoints + F1–F11 修复 + Docker + 验收文档
+- `__pycache__` 已取消 git 跟踪(34 个 `.pyc`),`backend/.gitignore` 覆盖
+  `__pycache__/`、`.env`、`logs/`、`*.db`、`data/`。
+- 提交约定:git user `openhands` / `openhands@all-hands.dev`,
+  消息尾 `Co-Authored-By: openhands <openhands@all-hands.dev>`。
 
 ## 已知遗留 / 下一步
 
-- M6:Dockerfile(python:3.12-slim 非 root)+ docker-compose(backend + postgres:16)
-  + .env.example + README。`DATABASE_URL` 默认 `postgresql+psycopg://drama:drama@localhost:5432/drama_studio`。
-- M7:SECOND_PHASE_REPORT / TEST_REPORT / API_DOCUMENTATION / DEPLOYMENT_GUIDE,git 按模块整理提交。
-- 小瑕疵:`project_service.py:34` SAWarning(`Subquery` 应显式 `select()`);
+- **F11 / L9 文件上传端点**(Phase 3):`UploadFile` 端点 + 扩展名白名单 + MIME 校验 +
+  大小上限 + 存储路径限制。
+- **宿主机 Docker 构建**:解除 L7 BLOCKED,跑通 compose + 反代(Nginx/Caddy)。
+- 小瑕疵:`project_service.py:37` SAWarning(`Subquery` 应显式 `select()`);
   `app/repositories/` 是空占位;ComfyUI/Qwen 探测端点未对真实服务做过端到端验证。
-- 端口约定:API 8090;PG 5432(compose 网络)。
+- 端口约定:API 8090;PG 5432(compose 网络)/ 5433(宿主映射);探针临时端口 18096–18099。
 - 代码后续迁移目标:`/mnt/ai_production/drama-studio`(git 平移);
-  `/ephemeral` **不得**用于长期数据。
+  `/ephemeral` 不可用于长期项目/OpenHands 数据。
