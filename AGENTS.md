@@ -1,6 +1,7 @@
 # AGENTS.md — AI Short Drama Studio 仓库记忆
 
 > 最后更新:2026-12-15 · **Phase 2 验收通过(判定 A)** · M1–M6 完成,F1–F10 修复关闭,40 测试全绿
+> · 已推送 GitHub `hgsp000/AI-Sdito` 分支 `feat/phase2-acceptance-f4-f11`
 
 ## 项目概况
 
@@ -121,16 +122,54 @@ DATABASE_URL="sqlite:////tmp/acceptance_db/x.db" SEED_ON_START=true \
   `SEED_ADMIN_PASSWORD`/`DATABASE_URL` → `docker compose up -d --build`。
 - 沙箱内无 docker daemon,镜像构建需在宿主机执行。
 
-## Git 状态
+## Git 状态与远程推送
 
-- 分支 `master`,3 个提交:
+- **远端**:`origin = ssh://git@github.com/hgsp000/AI-Sdito.git`(GitHub `hgsp000/AI-Sdito`)
+- **当前分支**:`feat/phase2-acceptance-f4-f11`(已推送,tracking origin);
+  本地 `master` 同指 `41db3ed`,**未推送**(默认分支不推)。
+- 远端分支:
+  - `main` = `930f6e5` Initial commit(建仓初始,**与本地历史无共同祖先** —
+    将来开 PR 属 unrelated histories,网页端可合或先 rebase)
+  - `feat/phase2-acceptance-f4-f11` = `41db3ed`(4 commits,未开 PR)
+- 本地提交栈:
   - `9f28425` docs: Phase 0 audit + 设计文档
   - `baab665` feat(M1,M2): skeleton + core + 16 模型 + alembic + seed
   - `3220a2b` feat(M2-M6): endpoints + F1–F11 修复 + Docker + 验收文档
+  - `41db3ed` docs(AGENTS): refresh repo memory for Phase 2 acceptance
 - `__pycache__` 已取消 git 跟踪(34 个 `.pyc`),`backend/.gitignore` 覆盖
   `__pycache__/`、`.env`、`logs/`、`*.db`、`data/`。
 - 提交约定:git user `openhands` / `openhands@all-hands.dev`,
   消息尾 `Co-Authored-By: openhands <openhands@all-hands.dev>`。
+
+### SSH 推送方式(重要 — sandbox 无 ssh 二进制)
+
+Sandbox 只有 git 2.47.3 + libssh2,**没有 `ssh`/`ssh-keygen`**,`git push` 走
+SSH remote 会报 `ssh: not found`。推送用 **pygit2(libssh2)纯 Python 通道**:
+
+- 私钥:`/var/openhands/.openhands/.ssh/id_ed25519_drama`(持久卷,ed25519,
+  已登记为仓库 Deploy key 且 Allow write access);配套 `.pub` 同目录。
+- 依赖:`pip install pygit2`(已装;`cryptography`/`paramiko` 亦可用)。
+- 推送代码模式:
+  ```python
+  import pygit2
+  repo = pygit2.Repository("/workspace/.git")
+  remote = repo.remotes["origin"]
+  class Cb(pygit2.RemoteCallbacks):
+      def credentials(self, url, username_from_url, allowed_types):
+          return pygit2.Keypair("git", PRIV + ".pub", PRIV, None)
+      def certificate_check(self, cert, host, valid):
+          return True
+  remote.push([f"{oid}:refs/heads/<branch>"], callbacks=Cb())
+  ```
+- 坑位备忘:
+  - `Remote.connect()` 返回 `None`(不是连接对象);`connect` 仅建链,推送用
+    `remote.push(specs, callbacks=Cb())` 一步完成。
+  - direction 常量在 `pygit2.ffi.C.GIT_DIRECTION_PUSH`(=1),`pygit2` 顶层无。
+  - `Keypair(username, pubkey, privkey, passphrase)` — **pubkey 在前**;
+    只给 privkey 会报 `invalid argument: 'privatekey'`。
+  - `sideband_progress` 回调参数已是 `str`(不是 bytes),调 `.decode()` 会炸。
+  - `list_heads(callbacks=Cb())` 返回 `RemoteHead` 对象(用 `.name`/`.oid`),不可 unpack。
+- 换 key / 重新授权:生成新对后把**新公钥**贴到仓库 Deploy keys(旧的失效需删)。
 
 ## 已知遗留 / 下一步
 
